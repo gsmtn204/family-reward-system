@@ -39,7 +39,7 @@ Plain HTML, CSS and JavaScript with no dependencies. `core.js` holds the logic, 
 npm test
 ```
 
-Translations are a good first contribution: see [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in the [changelog](CHANGELOG.md). Built with help from Claude. Released under the [MIT License](LICENSE). The bundled fonts, Mali and Nunito, use the SIL Open Font License (see `fonts/`).
+Translations are a good first contribution: see [CONTRIBUTING.md](CONTRIBUTING.md). Please be kind — the project follows a [Code of Conduct](CODE_OF_CONDUCT.md). Changes are listed in the [changelog](CHANGELOG.md). Built with help from Claude. Released under the [MIT License](LICENSE). The bundled fonts, Mali and Nunito, use the SIL Open Font License (see `fonts/`).
 
 ## Tiếng Việt
 
