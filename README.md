@@ -8,6 +8,8 @@ An offline reward chart for families, in Vietnamese, English and Korean. Childre
 
 ![The app with sample data: two children, tasks, rewards, a seven-day chart and history](docs/screenshot.png)
 
+**[Try it in your browser](https://gsmtn204.github.io/family-reward-system/)**
+
 ## Features
 
 - Several children, each with their own balance and history
@@ -20,13 +22,13 @@ An offline reward chart for families, in Vietnamese, English and Korean. Childre
 
 ## Use it
 
-Download the code and open `index.html` in a browser. There is nothing to install.
+Open the [live app](https://gsmtn204.github.io/family-reward-system/), or download the code and open `index.html` in a browser. There is nothing to install.
 
 You can also host the folder on any static web server. Over HTTPS, browsers that support it can install the app and open it offline.
 
 ## Privacy
 
-There is no account, server or tracking. Data stays in your browser's local storage, unencrypted, so anyone using the same browser profile can see it. Clearing site data deletes it: use **Back up** regularly.
+The app has no account, backend or tracking. The live app is hosted on GitHub Pages, so GitHub sees ordinary visit data such as IP addresses, but not what you enter. Data stays in your browser's local storage, unencrypted, so anyone using the same browser profile can see it. Clearing site data deletes it: use **Back up** regularly.
 
 ## Develop
 
@@ -42,7 +44,7 @@ Translations are a good first contribution: see [CONTRIBUTING.md](CONTRIBUTING.m
 
 Bảng điểm thưởng cho gia đình, chạy offline. Các bé làm việc tốt được cộng điểm rồi đổi lấy phần thưởng.
 
-**Cách dùng:** tải mã nguồn về, mở `index.html` bằng trình duyệt, không cần cài đặt.
+**Cách dùng:** mở [bản dùng ngay](https://gsmtn204.github.io/family-reward-system/), hoặc tải mã nguồn về, mở `index.html` bằng trình duyệt, không cần cài đặt.
 
 **Riêng tư:** không tài khoản, không máy chủ. Dữ liệu nằm trong trình duyệt và không được mã hóa. Xóa dữ liệu trình duyệt là mất, nên hãy bấm **Sao lưu** thường xuyên.
 
@@ -50,6 +52,6 @@ Bảng điểm thưởng cho gia đình, chạy offline. Các bé làm việc t�
 
 가족을 위한 오프라인 칭찬 점수표입니다. 아이가 할 일을 하면 점수를 받고, 모은 점수를 보상으로 교환합니다.
 
-**사용 방법:** 코드를 내려받아 브라우저에서 `index.html`을 여세요. 설치할 필요가 없습니다.
+**사용 방법:** [웹에서 바로 사용](https://gsmtn204.github.io/family-reward-system/)하거나, 코드를 내려받아 브라우저에서 `index.html`을 여세요. 설치할 필요가 없습니다.
 
 **개인정보:** 계정도 서버도 없습니다. 데이터는 암호화되지 않은 상태로 브라우저에 저장되며, 사이트 데이터를 지우면 함께 삭제됩니다. **백업**을 자주 이용하세요.
