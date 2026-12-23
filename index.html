@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Family Rewards</title>
+<meta name="description" content="Offline reward chart for families in Vietnamese, English and Korean.">
+<meta name="theme-color" content="#14684f">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -13,7 +16,9 @@
   <nav>
     <button type="button" id="export" class="link" data-t="export"></button>
     <button type="button" id="import" class="link" data-t="import"></button>
-    <button type="button" id="lang" class="link"></button>
+    <button type="button" id="csv" class="link" data-t="csv"></button>
+    <button type="button" id="print" class="link" data-t="print"></button>
+    <select id="lang"></select>
     <input type="file" id="file" accept="application/json,.json" hidden>
   </nav>
 </header>
@@ -35,9 +40,10 @@
     <div id="rewards"></div>
     <form id="reward-form"><input name="name" maxlength="60" data-label="reward"><input name="points" type="number" min="1" step="1" data-label="cost"><button data-t="add"></button></form>
   </section>
-  <section id="week"><h2 data-t="week"></h2><div id="chart"></div></section>
+  <section id="week"><h2 data-t="week"></h2><p id="report-name"></p><p id="streak"></p><div id="chart"></div></section>
   <section><h2 data-t="history"></h2><div id="log"></div></section>
 </main>
+<script src="locales.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>
 </body>

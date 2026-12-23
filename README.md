@@ -1,15 +1,20 @@
 # Family Reward System
 
-An offline reward chart for families, in Vietnamese and English. Children earn points for tasks and spend them on rewards.
+[![test](https://github.com/gsmtn204/family-reward-system/actions/workflows/test.yml/badge.svg)](https://github.com/gsmtn204/family-reward-system/actions/workflows/test.yml)
 
-[Tiếng Việt](#tiếng-việt)
+An offline reward chart for families, in Vietnamese, English and Korean. Children earn points for tasks and spend them on rewards.
+
+[Tiếng Việt](#tiếng-việt) · [한국어](#한국어)
+
+![The app with sample data: two children, tasks, rewards, a seven-day chart and history](docs/screenshot.png)
 
 ## Features
 
 - Several children, each with their own balance and history
 - Tasks that add or remove points, with undo
 - Rewards that unlock when there are enough points
-- Seven-day chart
+- Seven-day chart, good-day streak and printable report
+- CSV export for spreadsheets
 - Backup and restore as a JSON file
 - Light and dark mode, for phones and computers
 
@@ -17,19 +22,21 @@ An offline reward chart for families, in Vietnamese and English. Children earn p
 
 Download the code and open `index.html` in a browser. There is nothing to install.
 
+You can also host the folder on any static web server. Over HTTPS, browsers that support it can install the app and open it offline.
+
 ## Privacy
 
 There is no account, server or tracking. Data stays in your browser's local storage, unencrypted, so anyone using the same browser profile can see it. Clearing site data deletes it: use **Back up** regularly.
 
 ## Develop
 
-Plain HTML, CSS and JavaScript with no dependencies. `core.js` holds the logic, `app.js` the interface. Run the tests with Node.js 20 or later:
+Plain HTML, CSS and JavaScript with no dependencies. `core.js` holds the logic, `app.js` the interface and `locales.js` the text. Run the tests with Node.js 20 or later:
 
 ```
 npm test
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Built with help from Claude. Released under the [MIT License](LICENSE).
+Translations are a good first contribution: see [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in the [changelog](CHANGELOG.md). Built with help from Claude. Released under the [MIT License](LICENSE).
 
 ## Tiếng Việt
 
@@ -38,3 +45,11 @@ Bảng điểm thưởng cho gia đình, chạy offline. Các bé làm việc t�
 **Cách dùng:** tải mã nguồn về, mở `index.html` bằng trình duyệt, không cần cài đặt.
 
 **Riêng tư:** không tài khoản, không máy chủ. Dữ liệu nằm trong trình duyệt và không được mã hóa. Xóa dữ liệu trình duyệt là mất, nên hãy bấm **Sao lưu** thường xuyên.
+
+## 한국어
+
+가족을 위한 오프라인 칭찬 점수표입니다. 아이가 할 일을 하면 점수를 받고, 모은 점수를 보상으로 교환합니다.
+
+**사용 방법:** 코드를 내려받아 브라우저에서 `index.html`을 여세요. 설치할 필요가 없습니다.
+
+**개인정보:** 계정도 서버도 없습니다. 데이터는 암호화되지 않은 상태로 브라우저에 저장되며, 사이트 데이터를 지우면 함께 삭제됩니다. **백업**을 자주 이용하세요.

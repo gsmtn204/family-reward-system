@@ -1,28 +1,17 @@
 (function () {
   'use strict';
   const KEY = 'family-reward-system';
-  const TEXT = {
-    vi: { title: 'Điểm thưởng gia đình', child: 'Tên bé', task: 'Việc làm', reward: 'Phần thưởng', points: 'Điểm (+/−)', cost: 'Số điểm đổi',
-      add: 'Thêm', children: 'Các bé', tasks: 'Chấm điểm', rewards: 'Đổi thưởng', week: '7 ngày qua', history: 'Lịch sử', undo: 'Hoàn tác',
-      del: 'Xóa', export: 'Sao lưu', import: 'Khôi phục', sample: 'Thử với dữ liệu mẫu', noChild: 'Thêm một bé để bắt đầu.',
-      noTask: 'Chưa có việc nào.', noReward: 'Chưa có phần thưởng nào.', noLog: 'Chưa có lượt chấm nào.', unit: 'điểm',
-      askDel: 'Xóa mục này? Nếu là một bé, lịch sử của bé cũng bị xóa.', askImport: 'Thay toàn bộ dữ liệu hiện tại bằng bản sao lưu?',
-      err: { name: 'Hãy nhập tên.', points: 'Điểm phải là số nguyên khác 0, tối đa 10000.', balance: 'Chưa đủ điểm để đổi.', backup: 'File sao lưu không hợp lệ.', storage: 'Trình duyệt không lưu được dữ liệu. Hãy bấm Sao lưu.' } },
-    en: { title: 'Family Rewards', child: "Child's name", task: 'Task', reward: 'Reward', points: 'Points (+/−)', cost: 'Cost in points',
-      add: 'Add', children: 'Children', tasks: 'Give points', rewards: 'Redeem', week: 'Last 7 days', history: 'History', undo: 'Undo',
-      del: 'Delete', export: 'Back up', import: 'Restore', sample: 'Try sample data', noChild: 'Add a child to get started.',
-      noTask: 'No tasks yet.', noReward: 'No rewards yet.', noLog: 'Nothing recorded yet.', unit: 'points',
-      askDel: 'Delete this item? Deleting a child also deletes their history.', askImport: 'Replace all current data with this backup?',
-      err: { name: 'Enter a name.', points: 'Points must be a non-zero whole number, up to 10000.', balance: 'Not enough points.', backup: 'This is not a valid backup file.', storage: 'The browser could not save your data. Use Back up.' } },
-  };
   const $ = (id) => document.getElementById(id);
   let state = Core.emptyState();
   let selected = null;
-  try { const raw = localStorage.getItem(KEY); if (raw) state = Core.parseBackup(raw); } catch (e) {
+  let fresh = true;
+  try { const raw = localStorage.getItem(KEY); if (raw) { state = Core.parseBackup(raw); fresh = false; } } catch (e) {
     // Keep unreadable data under another key rather than overwriting it.
     try { localStorage.setItem(KEY + '-unreadable', localStorage.getItem(KEY)); } catch (_) { /* storage is off */ }
   }
-  const t = () => TEXT[state.lang];
+  if (fresh) state.lang = (navigator.languages || []).map((l) => l.slice(0, 2)).find((l) => Locales[l]) || 'en';
+  if (!Locales[state.lang]) state.lang = 'en';
+  const t = () => Locales[state.lang];
 
   function message(code) { $('message').textContent = code ? t().err[code] || code : ''; }
   function update(change) {
@@ -54,7 +43,8 @@
     document.title = x.title;
     document.querySelectorAll('[data-t]').forEach((n) => { n.textContent = x[n.dataset.t]; });
     document.querySelectorAll('[data-label]').forEach((n) => { n.placeholder = x[n.dataset.label]; n.setAttribute('aria-label', x[n.dataset.label]); });
-    $('lang').textContent = state.lang === 'vi' ? 'English' : 'Tiếng Việt';
+    $('lang').value = state.lang;
+    $('lang').setAttribute('aria-label', x.language);
     $('sample').hidden = state.children.length + state.tasks.length + state.rewards.length > 0;
     if (!state.children.some((c) => c.id === selected)) selected = state.children.length ? state.children[0].id : null;
 
@@ -82,6 +72,9 @@
 
     $('week').hidden = !selected;
     if (selected) {
+      const child = state.children.find((c) => c.id === selected);
+      $('report-name').textContent = `${child.name}: ${Core.balance(state, selected)} ${x.unit}`;
+      $('streak').textContent = `${x.streak}: ${Core.streak(state, selected)} ${x.days}`;
       const days = Core.daily(state, selected, 7);
       const max = Math.max(1, ...days.map((d) => Math.abs(d.points)));
       $('chart').replaceChildren(...days.map((d) => {
@@ -107,21 +100,23 @@
   onForm('task-form', (s, f) => Core.addTask(s, f.name.value, f.points.value));
   onForm('reward-form', (s, f) => Core.addReward(s, f.name.value, f.points.value));
 
-  $('lang').onclick = () => update((s) => ({ ...s, lang: s.lang === 'vi' ? 'en' : 'vi' }));
+  $('lang').append(...Object.entries(Locales).map(([code, l]) => el('option', { value: code }, l.name)));
+  $('lang').onchange = (ev) => { const lang = ev.target.value; update((s) => ({ ...s, lang })); };
   $('sample').onclick = () => update((s) => {
-    const vi = s.lang === 'vi';
-    [vi ? 'Bé An' : 'Alex', vi ? 'Bé Bình' : 'Sam'].forEach((n) => { s = Core.addChild(s, n); });
-    (vi ? [['Làm bài tập', 10], ['Dọn phòng', 5], ['Rửa bát', 5], ['Thức khuya', -5]]
-      : [['Homework', 10], ['Tidy room', 5], ['Wash dishes', 5], ['Late bedtime', -5]]).forEach((k) => { s = Core.addTask(s, ...k); });
-    (vi ? [['Chọn phim tối', 20], ['Đi công viên', 50]] : [['Pick the movie', 20], ['Trip to the park', 50]])
-      .forEach((r) => { s = Core.addReward(s, ...r); });
+    const d = t().demo;
+    d.children.forEach((n) => { s = Core.addChild(s, n); });
+    d.tasks.forEach((k) => { s = Core.addTask(s, ...k); });
+    d.rewards.forEach((r) => { s = Core.addReward(s, ...r); });
     return s;
   });
-  $('export').onclick = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-    el('a', { href: url, download: 'family-rewards-backup.json' }).click();
+  function download(name, type, text) {
+    const url = URL.createObjectURL(new Blob([text], { type }));
+    el('a', { href: url, download: name }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-  };
+  }
+  $('export').onclick = () => download('family-rewards-backup.json', 'application/json', JSON.stringify(state, null, 2));
+  $('csv').onclick = () => download('family-rewards.csv', 'text/csv', '\ufeff' + Core.toCSV(state, t().csvHead, { task: t().task, reward: t().reward }));
+  $('print').onclick = () => window.print();
   $('import').onclick = () => $('file').click();
   $('file').onchange = async (ev) => {
     const file = ev.target.files[0];
@@ -133,4 +128,10 @@
     if (confirm(t().askImport)) update(() => next);
   };
   render();
+
+  // Installing and offline caching need a web server; opened as a file, the app is offline already.
+  if (location.protocol.startsWith('http')) {
+    document.head.append(el('link', { rel: 'manifest', href: 'manifest.webmanifest' }));
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();

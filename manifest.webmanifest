@@ -1,0 +1,11 @@
+{
+  "name": "Family Reward System",
+  "short_name": "Family Rewards",
+  "description": "Offline reward chart for families",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f6f4",
+  "theme_color": "#14684f",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

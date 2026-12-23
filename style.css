@@ -9,7 +9,7 @@ h2 { font-size: 1.05rem; margin: 0 0 12px; }
 main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; }
 section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; min-width: 0; }
 .wide { grid-column: 1 / -1; }
-button, input { font: inherit; color: inherit; min-height: 44px; border-radius: 8px; }
+button, input, select { font: inherit; color: inherit; min-height: 44px; border-radius: 8px; }
 button { cursor: pointer; border: 0; background: var(--main); color: var(--on); padding: 8px 16px; }
 button:disabled { opacity: .5; cursor: not-allowed; }
 :focus-visible { outline: 3px solid var(--main); outline-offset: 2px; }
@@ -33,3 +33,15 @@ form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 #log { max-height: 340px; overflow: auto; }
 .entry { display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--line); }
 .entry span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .entry small { display: block; }
+select { border: 1px solid var(--line); background: var(--card); padding: 8px; }
+#streak { margin: 0 0 8px; color: var(--soft); }
+#report-name { display: none; font-size: 1.3rem; font-weight: 700; margin: 0; }
+@media print {
+  :root { color-scheme: light; --bg: #fff; --card: #fff; --ink: #000; --soft: #444; --line: #bbb; --main: #14684f; --minus: #b3402a; }
+  nav, form, main > section:nth-of-type(-n+3), .entry button, #message { display: none; }
+  #report-name { display: block; }
+  main { display: block; }
+  section { border: 0; padding: 0; margin-bottom: 24px; }
+  .bar { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #log { max-height: none; overflow: visible; }
+}

@@ -45,7 +45,7 @@
 
   function record(s, childId, type, label, points, at) {
     find(s.children, childId);
-    return { ...s, log: [...s.log, { id: uid(), childId, type, label, points, at: at || Date.now() }] };
+    return { ...s, log: [...s.log, { id: uid(), childId, type, label, points, at: at == null ? Date.now() : at }] };
   }
   function scoreTask(s, childId, taskId, at) {
     const t = find(s.tasks, taskId);
@@ -72,6 +72,35 @@
     return out;
   }
 
+  /* Consecutive local days with a positive task total. Today only counts once it is positive,
+     so an unfinished day does not break the streak; a negative day does. */
+  function streak(s, childId, now) {
+    const key = (d) => d.getFullYear() * 10000 + d.getMonth() * 100 + d.getDate();
+    const totals = new Map();
+    s.log.forEach((e) => {
+      if (e.childId !== childId || e.type !== 'task') return;
+      const k = key(new Date(e.at));
+      totals.set(k, (totals.get(k) || 0) + e.points);
+    });
+    const d = new Date(now || Date.now());
+    d.setHours(12, 0, 0, 0);
+    if (!totals.has(key(d))) d.setDate(d.getDate() - 1);
+    let n = 0;
+    while (totals.get(key(d)) > 0) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+
+  /* CSV of the whole history. Text that a spreadsheet would run as a formula gets a leading quote. */
+  function toCSV(s, header, types) {
+    const names = new Map(s.children.map((c) => [c.id, c.name]));
+    const cell = (v) => {
+      const str = typeof v === 'string' && /^[=+\-@\t\r]/.test(v) ? "'" + v : String(v);
+      return /[",\n\r]/.test(str) ? '"' + str.replace(/"/g, '""') + '"' : str;
+    };
+    const rows = s.log.map((e) => [new Date(e.at).toISOString(), names.get(e.childId), types[e.type], e.label, e.points]);
+    return [header, ...rows].map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n';
+  }
+
   /* Validate a backup and keep only known fields. Throws on bad input. */
   function parseBackup(text) {
     let d;
@@ -83,7 +112,7 @@
       const known = new Set(children.map((c) => c.id));
       return {
         version: VERSION,
-        lang: d.lang === 'en' ? 'en' : 'vi',
+        lang: /^[a-z]{2}$/.test(d.lang) ? d.lang : 'en',
         children,
         tasks: d.tasks.map((t) => ({ id: id(t.id), name: cleanName(t.name), points: wholeNumber(t.points) })),
         rewards: d.rewards.map((r) => {
@@ -99,5 +128,5 @@
     } catch (e) { throw new Error('backup'); }
   }
 
-  return { emptyState, addChild, addTask, addReward, remove, balance, scoreTask, redeem, undo, daily, parseBackup };
+  return { emptyState, addChild, addTask, addReward, remove, balance, scoreTask, redeem, undo, daily, streak, toCSV, parseBackup };
 });

@@ -49,3 +49,19 @@ test('backups round-trip and bad ones are refused', () => {
   assert.deepEqual(C.parseBackup(JSON.stringify(s)), s);
   for (const bad of ['nope', '{}', 'null', JSON.stringify({ ...s, children: [] })]) assert.throws(() => C.parseBackup(bad), /backup/);
 });
+test('streak counts consecutive good days', () => {
+  let { s, kid, good, bad } = setup();
+  const at = (d) => new Date(2026, 0, d, 12).getTime();
+  s = C.scoreTask(C.scoreTask(s, kid, good, at(8)), kid, good, at(9));
+  assert.equal(C.streak(s, kid, at(10)), 2);
+  assert.equal(C.streak(C.scoreTask(s, kid, good, at(10)), kid, at(10)), 3);
+  assert.equal(C.streak(C.scoreTask(s, kid, bad, at(10)), kid, at(10)), 0);
+  assert.equal(C.streak(s, kid, at(11)), 0);
+});
+test('CSV escapes quotes and spreadsheet formulas', () => {
+  let s = C.addChild(C.emptyState(), '=A1');
+  s = C.addTask(s, 'Say "hi", nicely', -2);
+  s = C.scoreTask(s, s.children[0].id, s.tasks[0].id, 0);
+  const line = C.toCSV(s, ['h'], { task: 'Task' }).split('\r\n')[1];
+  assert.equal(line, `1970-01-01T00:00:00.000Z,'=A1,Task,"Say ""hi"", nicely",-2`);
+});
