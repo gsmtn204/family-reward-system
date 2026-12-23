@@ -12,4 +12,4 @@ Bug reports, translations and small pull requests are welcome, in English or Vie
 
 Copy the `en` block in `locales.js`, use the two-letter language code as its key and translate the values. `npm test` reports missing keys. No other file needs to change.
 
-Never attach a real backup file to an issue: it contains children's names.
+Never attach a real backup file to an issue: it contains children's names and photos.

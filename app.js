@@ -15,11 +15,21 @@
   if (!Locales[state.lang]) state.lang = 'en';
   const t = () => Locales[state.lang];
 
-  function message(code) { $('message').textContent = code ? t().err[code] || code : ''; }
-  function update(change) {
+  function message(code) {
+    // The page behind an open dialog cannot be read, so the dialog has its own message line.
+    $('message').textContent = $('look-message').textContent = '';
+    if (code) $($('look').open ? 'look-message' : 'message').textContent = t().err[code] || code;
+  }
+  /* With `mustSave`, a change that does not fit in storage is dropped, so that a big photo
+     can never stop later points from being saved. */
+  function update(change, mustSave) {
+    const before = state;
     try { state = change(state); } catch (e) { message(e.message); return false; }
     message('');
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { message('storage'); }
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {
+      if (mustSave) { state = before; message('full'); return false; }
+      message('storage');
+    }
     render();
     return true;
   }
@@ -45,7 +55,7 @@
   const star = (className) => svg('viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.5 7.1.9-5.2 4.9 1.3 7.1L12 17.7l-6.3 3.5L7 14.1 1.8 9.2l7.1-.9z"/>', className);
   const FACE = '<g fill="#2a2050"><circle cx="23" cy="34" r="3"/><circle cx="41" cy="34" r="3"/></g>';
   const SMILE = '<path d="M27 43q5 5 10 0" fill="none" stroke="#2a2050" stroke-width="2.5" stroke-linecap="round"/>';
-  // One animal per child, by position in the list.
+  // Until a picture is chosen, a child gets an animal by position in the list.
   const ANIMALS = [
     '<path d="M12 28L13 7l15 9zM52 28L51 7 36 16z" fill="#f59a3c"/><circle cx="32" cy="35" r="22" fill="#ffb55e"/>' + FACE + '<path d="M29 39h6l-3 3z" fill="#2a2050"/><path d="M5 37l9 1M5 44l9-2M59 37l-9 1M59 44l-9-2" stroke="#2a2050" stroke-width="2"/>' + SMILE,
     '<ellipse cx="22" cy="14" rx="6" ry="14" fill="#f3b6cf"/><ellipse cx="42" cy="14" rx="6" ry="14" fill="#f3b6cf"/><circle cx="32" cy="37" r="21" fill="#ffdbe8"/>' + FACE + '<circle cx="32" cy="40" r="2.5" fill="#d2487d"/>' + SMILE,
@@ -55,6 +65,8 @@
     '<ellipse cx="9" cy="32" rx="9" ry="14" fill="#8fb1e8"/><ellipse cx="55" cy="32" rx="9" ry="14" fill="#8fb1e8"/><circle cx="32" cy="32" r="21" fill="#a9c6f5"/>' + FACE + '<path d="M32 38v12q0 7 8 5" fill="none" stroke="#7a9fdc" stroke-width="7" stroke-linecap="round"/>',
   ];
   const animal = (i, className) => svg(`viewBox="0 0 64 64">${ANIMALS[i % ANIMALS.length]}`, className);
+  const photo = (src, className) => el('img', { src, className, alt: '' });
+  const face = (child, i) => (typeof child.avatar === 'string' ? photo(child.avatar, 'face') : animal(child.avatar == null ? i : child.avatar, 'face'));
 
   function showToast(entry) {
     const box = $('toast');
@@ -102,7 +114,7 @@
 
     $('children').replaceChildren(...state.children.map((c, i) => {
       const b = button('', 'tab', () => { selected = c.id; render(); });
-      b.append(animal(i, 'face'), el('span', {}, c.name), el('strong', {}, String(Core.balance(state, c.id))));
+      b.append(face(c, i), el('span', {}, c.name), el('strong', {}, String(Core.balance(state, c.id))));
       b.dataset.key = c.id;
       b.setAttribute('aria-pressed', String(c.id === selected));
       return el('div', { className: 'tabwrap' }, b, del('children', c));
@@ -110,7 +122,8 @@
 
     $('hero').hidden = $('week').hidden = $('past').hidden = !selected;
     if (selected) {
-      $('avatar').replaceChildren(animal(index, 'face'));
+      $('avatar').replaceChildren(face(state.children[index], index), svg('viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19z"/>', 'pen'));
+      $('avatar').setAttribute('aria-label', text(x.avatarOf, { c: state.children[index].name }));
       $('child-name').textContent = state.children[index].name;
       $('balance').textContent = String(have).replace('-', '−');
       const n = Core.streak(state, selected);
@@ -157,8 +170,142 @@
       el('span', {}, e.label, el('small', {}, new Date(e.at).toLocaleString(state.lang, { dateStyle: 'short', timeStyle: 'short' }))),
       el('strong', { className: e.points > 0 ? 'plus' : 'minus' }, signed(e.points)),
       button(x.undo, 'plain', () => update((s) => Core.undo(s, e.id)), `${x.undo}: ${e.label}`))), x.noLog);
+    renderLook(index);
     if (focused) { const again = document.querySelector(`[data-key="${CSS.escape(focused)}"]`); if (again) again.focus({ preventScroll: true }); }
   }
+
+  const isPhoto = (v) => typeof v === 'string' && v.startsWith('data:');
+  let shownBackground = null;
+  function renderLook(index) {
+    const x = t();
+    const bg = state.background || 'plain';
+    if (bg !== shownBackground) {
+      shownBackground = bg;
+      document.documentElement.dataset.bg = isPhoto(bg) ? 'photo' : bg;
+      $('backdrop').style.backgroundImage = isPhoto(bg) ? `url("${bg}")` : '';
+    }
+    if (!$('look').open) return;
+    const choice = (key, label, picture, on, pick) => {
+      const b = button('', 'choice', pick);
+      b.append(picture, el('span', {}, label));
+      b.dataset.key = key;
+      b.setAttribute('aria-pressed', String(on));
+      return b;
+    };
+    const own = (key, current, target) => {
+      const pick = () => { photoFor = target; $('photo').click(); };
+      const plus = () => svg('viewBox="0 0 64 64"><path d="M32 18v28M18 32h28" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>', 'face add');
+      const add = button('', 'choice', pick);
+      add.append(plus(), el('span', {}, x.pickPhoto));
+      add.dataset.key = key + '-add';
+      return isPhoto(current) ? [choice(key + '-photo', x.myPhoto, photo(current, 'face'), true, pick), add] : [add];
+    };
+    const child = state.children[index];
+    $('avatar-part').hidden = !child;
+    if (child) {
+      const now = child.avatar == null ? index % ANIMALS.length : child.avatar;
+      $('avatar-title').textContent = text(x.avatarOf, { c: child.name });
+      $('avatars').replaceChildren(...ANIMALS.map((_, i) => choice('animal-' + i, x.animals[i], animal(i, 'face'), now === i,
+        () => update((s) => Core.setAvatar(s, child.id, i)))), ...own('avatar', now, 'avatar'));
+    }
+    $('backgrounds').replaceChildren(...['plain', ...Core.BACKGROUNDS].map((name) => {
+      const swatch = el('i', { className: 'face swatch' });
+      swatch.dataset.bg = name;
+      return choice('bg-' + name, x.backgrounds[name], swatch, bg === name, () => update((s) => Core.setBackground(s, name === 'plain' ? null : name)));
+    }), ...own('bg', bg, 'background'));
+    $('zoom').setAttribute('aria-label', x.zoom);
+    $('crop-view').setAttribute('aria-label', x.cropHint);
+  }
+
+  /* Photos are redrawn on a canvas: that shrinks them and drops hidden data such as the location. */
+  let photoFor = 'avatar';
+  let crop = null;
+  function canvasFor(width, height) {
+    const canvas = el('canvas', { width, height });
+    const c = canvas.getContext('2d');
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, width, height);
+    return [canvas, c];
+  }
+  function backgroundFrom(bmp) {
+    for (const [side, quality] of [[1600, 0.8], [1280, 0.7], [1000, 0.6], [700, 0.5]]) {
+      const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+      const [canvas, c] = canvasFor(Math.max(1, Math.round(bmp.width * k)), Math.max(1, Math.round(bmp.height * k)));
+      c.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      const url = canvas.toDataURL('image/jpeg', quality);
+      if (url.length <= Core.MAX_PHOTO) return url;
+    }
+    throw new Error('photo');
+  }
+  function drawCrop() {
+    const view = $('crop-view');
+    const k = (view.width / Math.min(crop.bmp.width, crop.bmp.height)) * crop.zoom;
+    const half = view.width / 2 / k;
+    // x and y are the photo point in the middle of the circle; keep the circle filled.
+    crop.x = Math.max(half, Math.min(crop.bmp.width - half, crop.x));
+    crop.y = Math.max(half, Math.min(crop.bmp.height - half, crop.y));
+    crop.k = k;
+    const c = view.getContext('2d');
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, view.width, view.height);
+    c.drawImage(crop.bmp, view.width / 2 - crop.x * k, view.height / 2 - crop.y * k, crop.bmp.width * k, crop.bmp.height * k);
+  }
+  function startCrop(bmp) {
+    crop = { bmp, zoom: 1, x: bmp.width / 2, y: bmp.height > bmp.width ? bmp.height * 0.4 : bmp.height / 2 };
+    $('zoom').value = 1;
+    $('picker').hidden = true;
+    $('crop').hidden = false;
+    drawCrop();
+    $('crop-view').focus();
+  }
+  function endCrop() {
+    if (crop) crop.bmp.close();
+    crop = null;
+    $('crop').hidden = true;
+    $('picker').hidden = false;
+  }
+  function moveCrop(dx, dy) {
+    if (!crop) return;
+    crop.x -= dx / crop.k;
+    crop.y -= dy / crop.k;
+    drawCrop();
+  }
+  $('photo').onchange = async (ev) => {
+    const file = ev.target.files[0];
+    ev.target.value = '';
+    if (!file) return;
+    message('');
+    let bmp;
+    try { bmp = await createImageBitmap(file); } catch (e) { message('photo'); return; }
+    if (!$('look').open) { bmp.close(); return; }
+    if (photoFor === 'avatar') { startCrop(bmp); return; }
+    update((s) => Core.setBackground(s, backgroundFrom(bmp)), true);
+    bmp.close();
+  };
+  $('zoom').oninput = (ev) => { if (crop) { crop.zoom = Number(ev.target.value); drawCrop(); } };
+  $('crop-view').onpointerdown = (ev) => { ev.target.setPointerCapture(ev.pointerId); if (crop) crop.at = [ev.clientX, ev.clientY]; };
+  $('crop-view').onpointermove = (ev) => {
+    if (!crop || !ev.target.hasPointerCapture(ev.pointerId)) return;
+    const k = ev.target.width / ev.target.clientWidth;
+    const [x, y] = crop.at;
+    crop.at = [ev.clientX, ev.clientY];
+    moveCrop((ev.clientX - x) * k, (ev.clientY - y) * k);
+  };
+  $('crop-view').onkeydown = (ev) => {
+    const step = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, -12], ArrowDown: [0, 12] }[ev.key];
+    if (step) { ev.preventDefault(); moveCrop(...step); }
+  };
+  $('crop-cancel').onclick = endCrop;
+  $('crop-save').onclick = () => {
+    const url = $('crop-view').toDataURL('image/jpeg', 0.85);
+    endCrop();
+    update((s) => Core.setAvatar(s, selected, url), true);
+  };
+  const openLook = () => { message(''); $('look').showModal(); render(); };
+  $('decorate').onclick = $('avatar').onclick = openLook;
+  $('look-close').onclick = () => $('look').close();
+  $('look').onclick = (ev) => { if (ev.target === $('look') && !crop) $('look').close(); };
+  $('look').onclose = () => { endCrop(); $('look-message').textContent = ''; };
 
   const onForm = (id, change) => $(id).addEventListener('submit', (ev) => {
     ev.preventDefault();

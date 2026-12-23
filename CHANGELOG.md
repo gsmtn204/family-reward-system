@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-12-23
+
+- **Decorate**: five new backgrounds, or a photo of your own
+- Tap a child's picture to choose another animal or a photo, with drag and zoom to fit the face
+- Photos are shrunk on the device, saved with the other data and included in backups
+
 ## 0.3.0 - 2026-12-23
 
 - New look: a squared exercise book by day, a blackboard in dark mode

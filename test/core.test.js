@@ -65,3 +65,22 @@ test('CSV escapes quotes and spreadsheet formulas', () => {
   const line = C.toCSV(s, ['h'], { task: 'Task' }).split('\r\n')[1];
   assert.equal(line, `1970-01-01T00:00:00.000Z,'=A1,Task,"Say ""hi"", nicely",-2`);
 });
+test('pictures can be set, survive a backup and are checked', () => {
+  let { s, kid } = setup();
+  const photo = 'data:image/jpeg;base64,/9j/4AAQ';
+  s = C.setBackground(C.setAvatar(s, kid, photo), 'sky');
+  assert.deepEqual(C.parseBackup(JSON.stringify(s)), s);
+  assert.equal(C.setAvatar(s, kid, 0).children[0].avatar, 0);
+  assert.equal('background' in C.setBackground(s, null), false);
+  const huge = 'data:image/jpeg;base64,' + 'A'.repeat(C.MAX_PHOTO);
+  for (const bad of ['https://example.com/a.jpg', 'data:image/svg+xml;base64,AAAA', 'data:image/png;base64,A")', huge, '', -1, C.ANIMAL_COUNT]) {
+    assert.throws(() => C.setAvatar(s, kid, bad), /photo/);
+    assert.throws(() => C.setBackground(s, bad), /photo/);
+  }
+});
+test('a backup with an unusable picture keeps its points', () => {
+  let { s, kid, good } = setup();
+  s = C.scoreTask(s, kid, good);
+  const odd = { ...s, background: 'https://example.com/a.jpg', children: [{ ...s.children[0], avatar: 99 }] };
+  assert.deepEqual(C.parseBackup(JSON.stringify(odd)), s);
+});
