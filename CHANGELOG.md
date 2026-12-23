@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0 - 2026-12-23
+
+- Badges that each child earns by reaching points, streak and reward milestones
+- Badges are computed from the history, so old backups keep working and a restored history earns the same badges
+- Badge names in all three languages
+
 ## 0.3.0 - 2026-12-23
 
 - New look: a squared exercise book by day, a blackboard in dark mode

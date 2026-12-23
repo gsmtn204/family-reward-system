@@ -136,3 +136,10 @@ main > section { background: var(--paper); border-radius: 14px; padding: 18px; m
   .bar, .star { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   #log { max-height: none; overflow: visible; }
 }
+
+/* Badges: a wall of medals. Earned ones are gold, the rest wait as dimmed goals. */
+#badges { display: flex; flex-wrap: wrap; gap: 10px; }
+.badge { display: flex; flex-direction: column; align-items: center; gap: 4px; width: 84px; padding: 10px 6px; border-radius: 12px; background: var(--desk); text-align: center; font-size: .8rem; font-weight: 700; color: var(--soft); opacity: .55; }
+.badge.on { opacity: 1; background: var(--tint); color: var(--ink); }
+.medal { width: 34px; height: 34px; overflow: visible; fill: var(--rule); stroke: var(--soft); stroke-width: 1.2; stroke-linejoin: round; }
+.badge.on .medal { fill: var(--star); stroke: var(--star-edge); }

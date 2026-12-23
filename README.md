@@ -16,6 +16,7 @@ An offline reward chart for families, in Vietnamese, English and Korean. Childre
 - A row of stars that fills up towards the next reward
 - Tasks that add or remove points, with undo
 - Rewards that unlock when there are enough points
+- Badges for points, streak and reward milestones
 - Seven-day chart, good-day streak and printable report
 - CSV export for spreadsheets
 - Backup and restore as a JSON file
@@ -44,6 +45,8 @@ Translations are a good first contribution: see [CONTRIBUTING.md](CONTRIBUTING.m
 ## Tiếng Việt
 
 Bảng điểm thưởng cho gia đình, chạy offline. Các bé làm việc tốt được cộng điểm rồi đổi lấy phần thưởng.
+
+Các bé còn mở được **huy hiệu** khi đạt mốc điểm, chuỗi ngày tốt và số lần đổi thưởng.
 
 **Cách dùng:** mở [bản dùng ngay](https://gsmtn204.github.io/family-reward-system/), hoặc tải mã nguồn về, mở `index.html` bằng trình duyệt, không cần cài đặt.
 
