@@ -1,0 +1,45 @@
+plugins { id 'com.android.application' version '8.13.2' }
+
+def web = rootProject.file('..')
+def parts = new groovy.json.JsonSlurper().parse(new File(web, 'package.json')).version.tokenize('.')*.toInteger()
+
+// The web app is copied in at build time, so there is only one copy of it in the repository.
+def copyWeb = tasks.register('copyWeb', Sync) {
+    from(web) { include 'index.html', '*.js', 'style.css', 'icon.svg', 'fonts/**'; exclude 'sw.js' }
+    into layout.buildDirectory.dir('web')
+}
+
+// The signing key is private: keystore.properties and the key file are never committed.
+def keyFile = rootProject.file('keystore.properties')
+def key = new Properties()
+if (keyFile.exists()) keyFile.withInputStream { key.load(it) }
+
+android {
+    namespace 'io.github.gsmtn204.familyrewards'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'io.github.gsmtn204.familyrewards'
+        minSdk 26
+        targetSdk 36
+        versionCode parts[0] * 10000 + parts[1] * 100 + parts[2]
+        versionName parts.join('.')
+    }
+    signingConfigs {
+        if (keyFile.exists()) release {
+            storeFile rootProject.file(key.storeFile)
+            storePassword key.storePassword
+            keyAlias key.keyAlias
+            keyPassword key.keyPassword
+        }
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.debug' }
+        release { if (keyFile.exists()) signingConfig signingConfigs.release }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.assets.srcDir layout.buildDirectory.dir('web')
+    dependenciesInfo { includeInApk false }
+}
+tasks.named('preBuild') { dependsOn copyWeb }
+tasks.configureEach { if (name.toLowerCase().contains('lint')) dependsOn copyWeb }

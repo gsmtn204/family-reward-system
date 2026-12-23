@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.5.0 - 2026-12-23
+
+- Android app in `android/`, for Android 8 and later. It works offline and asks for no permissions, not even internet access
+
 ## 0.4.0 - 2026-12-23
 
 - **Decorate**: five new backgrounds, or a photo of your own

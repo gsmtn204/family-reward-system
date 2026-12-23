@@ -328,14 +328,16 @@
     d.rewards.forEach((r) => { s = Core.addReward(s, ...r); });
     return s;
   });
+  // The Android app in `android/` provides AndroidApp, because its web view cannot save files or print.
   function download(name, type, text) {
+    if (window.AndroidApp) { AndroidApp.save(name, type, text); return; }
     const url = URL.createObjectURL(new Blob([text], { type }));
     el('a', { href: url, download: name }).click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   $('export').onclick = () => download('family-rewards-backup.json', 'application/json', JSON.stringify(state, null, 2));
   $('csv').onclick = () => download('family-rewards.csv', 'text/csv', '\ufeff' + Core.toCSV(state, t().csvHead, { task: t().task, reward: t().reward }));
-  $('print').onclick = () => window.print();
+  $('print').onclick = () => (window.AndroidApp || window).print();
   $('import').onclick = () => $('file').click();
   $('file').onchange = async (ev) => {
     const file = ev.target.files[0];

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Điểm thưởng</string>
+    <string name="saved">Đã lưu file</string>
+    <string name="not_saved">Không lưu được file</string>
+    <string name="no_app">Máy không có ứng dụng để chọn file</string>
+</resources>
