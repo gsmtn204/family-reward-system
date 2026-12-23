@@ -108,7 +108,7 @@
       return el('div', { className: 'tabwrap' }, b, del('children', c));
     }));
 
-    $('hero').hidden = $('week').hidden = $('past').hidden = !selected;
+    $('hero').hidden = $('week').hidden = $('past').hidden = $('awards').hidden = !selected;
     if (selected) {
       $('avatar').replaceChildren(animal(index, 'face'));
       $('child-name').textContent = state.children[index].name;
@@ -132,6 +132,15 @@
         return el('div', { className: i === 6 ? 'day today' : 'day' }, el('b', {}, d.points ? signed(d.points) : '0'), bar,
           el('small', {}, new Date(d.day).toLocaleDateString(state.lang, { weekday: 'short' })));
       }));
+      // Every badge is shown; earned ones light up, the rest stay dim as goals to reach.
+      const earned = new Set(Core.badges(state, selected));
+      fill('badges', Core.badgeIds().map((id) => {
+        const got = earned.has(id);
+        const node = el('div', { className: got ? 'badge on' : 'badge' }, star('medal'), el('span', {}, x.badge[id]));
+        node.setAttribute('title', x.badge[id]);
+        node.setAttribute('aria-label', `${x.badge[id]}${got ? ' ✓' : ''}`);
+        return node;
+      }), x.noBadge);
     }
 
     fill('tasks', state.tasks.map((k) => {

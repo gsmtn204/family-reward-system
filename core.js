@@ -72,6 +72,42 @@
     return out;
   }
 
+  /* Total points ever earned from tasks (positive entries only), for badge thresholds. */
+  function earned(s, childId) {
+    return s.log.reduce((sum, e) =>
+      (e.childId === childId && e.type === 'task' && e.points > 0 ? sum + e.points : sum), 0);
+  }
+
+  /* How many rewards the child has redeemed. */
+  function redeemed(s, childId) {
+    return s.log.reduce((n, e) => (e.childId === childId && e.type === 'reward' ? n + 1 : n), 0);
+  }
+
+  /* Badge definitions: id, and a test over the child's figures. Ordered from easy to hard so the
+     interface can show them in sequence. Pure: badges are computed, never stored, so old backups
+     keep working and a restored history earns the same badges. */
+  const BADGES = [
+    { id: 'first-point', test: (f) => f.earned >= 1 },
+    { id: 'points-50', test: (f) => f.earned >= 50 },
+    { id: 'points-100', test: (f) => f.earned >= 100 },
+    { id: 'points-500', test: (f) => f.earned >= 500 },
+    { id: 'streak-3', test: (f) => f.streak >= 3 },
+    { id: 'streak-7', test: (f) => f.streak >= 7 },
+    { id: 'streak-30', test: (f) => f.streak >= 30 },
+    { id: 'first-reward', test: (f) => f.redeemed >= 1 },
+    { id: 'rewards-10', test: (f) => f.redeemed >= 10 },
+  ];
+
+  /* The badges a child has earned so far, as a list of ids in BADGES order. */
+  function badges(s, childId, now) {
+    const figures = {
+      earned: earned(s, childId),
+      streak: streak(s, childId, now),
+      redeemed: redeemed(s, childId),
+    };
+    return BADGES.filter((b) => b.test(figures)).map((b) => b.id);
+  }
+
   /* Consecutive local days with a positive task total. Today only counts once it is positive,
      so an unfinished day does not break the streak; a negative day does. */
   function streak(s, childId, now) {
@@ -128,5 +164,7 @@
     } catch (e) { throw new Error('backup'); }
   }
 
-  return { emptyState, addChild, addTask, addReward, remove, balance, scoreTask, redeem, undo, daily, streak, toCSV, parseBackup };
+  const badgeIds = () => BADGES.map((b) => b.id);
+
+  return { emptyState, addChild, addTask, addReward, remove, balance, scoreTask, redeem, undo, daily, streak, toCSV, parseBackup, earned, redeemed, badges, badgeIds };
 });

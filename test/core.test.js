@@ -65,3 +65,40 @@ test('CSV escapes quotes and spreadsheet formulas', () => {
   const line = C.toCSV(s, ['h'], { task: 'Task' }).split('\r\n')[1];
   assert.equal(line, `1970-01-01T00:00:00.000Z,'=A1,Task,"Say ""hi"", nicely",-2`);
 });
+test('earned counts only positive task points', () => {
+  let { s, kid, good, bad, reward } = setup();
+  s = C.scoreTask(C.scoreTask(s, kid, good), kid, bad);
+  s = C.scoreTask(s, kid, good);
+  s = C.redeem(s, kid, reward);
+  assert.equal(C.earned(s, kid), 20);
+});
+test('redeemed counts reward entries', () => {
+  let { s, kid, good, reward } = setup();
+  s = C.scoreTask(C.scoreTask(s, kid, good), kid, good);
+  s = C.redeem(s, kid, reward);
+  assert.equal(C.redeemed(s, kid), 1);
+});
+test('badges unlock by threshold and stay pure', () => {
+  let { s, kid, good } = setup();
+  const at = (d) => new Date(2026, 0, d, 12).getTime();
+  assert.deepEqual(C.badges(s, kid, at(10)), []);
+  s = C.scoreTask(s, kid, good, at(10));
+  assert.ok(C.badges(s, kid, at(10)).includes('first-point'));
+  for (let d = 8; d <= 14; d++) s = C.scoreTask(s, kid, good, at(d));
+  const got = C.badges(s, kid, at(14));
+  assert.ok(got.includes('points-50'));
+  assert.ok(got.includes('streak-7'));
+  assert.ok(!got.includes('points-500'));
+});
+test('badges survive a backup round-trip', () => {
+  let { s, kid, good } = setup();
+  const at = (d) => new Date(2026, 0, d, 12).getTime();
+  for (let d = 8; d <= 14; d++) s = C.scoreTask(s, kid, good, at(d));
+  const before = C.badges(s, kid, at(14));
+  const after = C.badges(C.parseBackup(JSON.stringify(s)), kid, at(14));
+  assert.deepEqual(before, after);
+});
+test('every badge id is unique', () => {
+  const ids = C.badgeIds();
+  assert.equal(new Set(ids).size, ids.length);
+});
