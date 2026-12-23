@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">칭찬 점수</string>
+    <string name="saved">파일을 저장했습니다</string>
+    <string name="not_saved">파일을 저장하지 못했습니다</string>
+    <string name="no_app">파일을 선택할 앱이 없습니다</string>
+</resources>
