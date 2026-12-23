@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' data:; font-src 'self' file:; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Family Rewards</title>
 <meta name="description" content="Offline reward chart for families in Vietnamese, English and Korean.">
-<meta name="theme-color" content="#14684f">
+<meta name="theme-color" content="#4b2fa8">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,35 +14,45 @@
 <header>
   <h1 data-t="title"></h1>
   <nav>
-    <button type="button" id="export" class="link" data-t="export"></button>
-    <button type="button" id="import" class="link" data-t="import"></button>
-    <button type="button" id="csv" class="link" data-t="csv"></button>
-    <button type="button" id="print" class="link" data-t="print"></button>
+    <button type="button" id="edit" class="soft"></button>
+    <details id="data">
+      <summary class="soft" data-t="data"></summary>
+      <div class="menu">
+        <button type="button" id="export" data-t="export"></button>
+        <button type="button" id="import" data-t="import"></button>
+        <button type="button" id="csv" data-t="csv"></button>
+        <button type="button" id="print" data-t="print"></button>
+      </div>
+    </details>
     <select id="lang"></select>
     <input type="file" id="file" accept="application/json,.json" hidden>
   </nav>
 </header>
 <p id="message" role="alert"></p>
 <main>
-  <section class="wide">
-    <h2 data-t="children"></h2>
-    <div id="children" class="kids"></div>
-    <form id="child-form"><input name="name" maxlength="60" data-label="child"><button data-t="add"></button></form>
-    <button type="button" id="sample" class="link" data-t="sample"></button>
+  <section id="welcome" class="noprint"><p data-t="noChild"></p><button type="button" id="sample" class="main" data-t="sample"></button></section>
+  <div id="children" class="noprint"></div>
+  <form id="child-form"><input name="name" maxlength="60" data-label="child"><button class="main" data-t="add"></button></form>
+  <section id="hero">
+    <div id="avatar"></div>
+    <div class="who"><h2 id="child-name"></h2><p id="streak"></p></div>
+    <p class="total"><strong id="balance"></strong><span data-t="unit"></span></p>
+    <div id="goal"><div id="stars"></div><p id="goal-text"></p></div>
   </section>
-  <section>
+  <section class="noprint">
     <h2 data-t="tasks"></h2>
     <div id="tasks"></div>
-    <form id="task-form"><input name="name" maxlength="60" data-label="task"><input name="points" type="number" step="1" data-label="points"><button data-t="add"></button></form>
+    <form id="task-form"><input name="name" maxlength="60" data-label="task"><input name="points" type="number" step="1" data-label="points"><button class="main" data-t="add"></button></form>
   </section>
-  <section>
+  <section class="noprint">
     <h2 data-t="rewards"></h2>
     <div id="rewards"></div>
-    <form id="reward-form"><input name="name" maxlength="60" data-label="reward"><input name="points" type="number" min="1" step="1" data-label="cost"><button data-t="add"></button></form>
+    <form id="reward-form"><input name="name" maxlength="60" data-label="reward"><input name="points" type="number" min="1" step="1" data-label="cost"><button class="main" data-t="add"></button></form>
   </section>
-  <section id="week"><h2 data-t="week"></h2><p id="report-name"></p><p id="streak"></p><div id="chart"></div></section>
-  <section><h2 data-t="history"></h2><div id="log"></div></section>
+  <section id="week"><h2 data-t="week"></h2><div id="chart"></div></section>
+  <section id="past"><h2 data-t="history"></h2><div id="log"></div></section>
 </main>
+<div id="toast" role="status" hidden></div>
 <script src="locales.js"></script>
 <script src="core.js"></script>
 <script src="app.js"></script>

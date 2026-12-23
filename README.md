@@ -13,6 +13,7 @@ An offline reward chart for families, in Vietnamese, English and Korean. Childre
 ## Features
 
 - Several children, each with their own balance and history
+- A row of stars that fills up towards the next reward
 - Tasks that add or remove points, with undo
 - Rewards that unlock when there are enough points
 - Seven-day chart, good-day streak and printable report
@@ -38,7 +39,7 @@ Plain HTML, CSS and JavaScript with no dependencies. `core.js` holds the logic, 
 npm test
 ```
 
-Translations are a good first contribution: see [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in the [changelog](CHANGELOG.md). Built with help from Claude. Released under the [MIT License](LICENSE).
+Translations are a good first contribution: see [CONTRIBUTING.md](CONTRIBUTING.md). Changes are listed in the [changelog](CHANGELOG.md). Built with help from Claude. Released under the [MIT License](LICENSE). The bundled fonts, Mali and Nunito, use the SIL Open Font License (see `fonts/`).
 
 ## Tiếng Việt
 
