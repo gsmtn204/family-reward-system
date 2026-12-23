@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file: 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Family Rewards</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1 data-t="title"></h1>
+  <nav>
+    <button type="button" id="export" class="link" data-t="export"></button>
+    <button type="button" id="import" class="link" data-t="import"></button>
+    <button type="button" id="lang" class="link"></button>
+    <input type="file" id="file" accept="application/json,.json" hidden>
+  </nav>
+</header>
+<p id="message" role="alert"></p>
+<main>
+  <section class="wide">
+    <h2 data-t="children"></h2>
+    <div id="children" class="kids"></div>
+    <form id="child-form"><input name="name" maxlength="60" data-label="child"><button data-t="add"></button></form>
+    <button type="button" id="sample" class="link" data-t="sample"></button>
+  </section>
+  <section>
+    <h2 data-t="tasks"></h2>
+    <div id="tasks"></div>
+    <form id="task-form"><input name="name" maxlength="60" data-label="task"><input name="points" type="number" step="1" data-label="points"><button data-t="add"></button></form>
+  </section>
+  <section>
+    <h2 data-t="rewards"></h2>
+    <div id="rewards"></div>
+    <form id="reward-form"><input name="name" maxlength="60" data-label="reward"><input name="points" type="number" min="1" step="1" data-label="cost"><button data-t="add"></button></form>
+  </section>
+  <section id="week"><h2 data-t="week"></h2><div id="chart"></div></section>
+  <section><h2 data-t="history"></h2><div id="log"></div></section>
+</main>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

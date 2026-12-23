@@ -1,0 +1,9 @@
+{
+  "name": "family-reward-system",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline, bilingual reward chart for families",
+  "license": "MIT",
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" }
+}
