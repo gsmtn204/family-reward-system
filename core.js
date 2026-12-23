@@ -5,6 +5,10 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
   const VERSION = 1;
+  const ANIMAL_COUNT = 6;
+  const BACKGROUNDS = ['sky', 'meadow', 'candy', 'sea', 'stars'];
+  // Longest photo we keep, in characters. Browsers allow about 5 million for all saved data.
+  const MAX_PHOTO = 700000;
   let counter = 0;
   const uid = () => Date.now().toString(36) + (counter++).toString(36) + Math.random().toString(36).slice(2, 7);
 
@@ -33,6 +37,24 @@
     const n = wholeNumber(cost);
     if (n < 0) throw new Error('points');
     return { ...s, rewards: [...s.rewards, { id: uid(), name: cleanName(name), cost: n }] };
+  }
+  /* Photos are kept as data URLs, so they are saved and backed up with everything else. */
+  const isPhoto = (v) => typeof v === 'string' && v.length <= MAX_PHOTO && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(v);
+  const isAvatar = (v) => (Number.isInteger(v) && v >= 0 && v < ANIMAL_COUNT) || isPhoto(v);
+  const isBackground = (v) => BACKGROUNDS.includes(v) || isPhoto(v);
+
+  /* An animal number or a photo. */
+  function setAvatar(s, childId, avatar) {
+    find(s.children, childId);
+    if (!isAvatar(avatar)) throw new Error('photo');
+    return { ...s, children: s.children.map((c) => (c.id === childId ? { ...c, avatar } : c)) };
+  }
+  /* A name from BACKGROUNDS, a photo, or null for the plain one. */
+  function setBackground(s, background) {
+    const { background: _, ...rest } = s;
+    if (background == null) return rest;
+    if (!isBackground(background)) throw new Error('photo');
+    return { ...rest, background };
   }
   function remove(s, kind, id) {
     const next = { ...s, [kind]: s[kind].filter((x) => x.id !== id) };
@@ -101,18 +123,20 @@
     return [header, ...rows].map((row) => row.map(cell).join(',')).join('\r\n') + '\r\n';
   }
 
-  /* Validate a backup and keep only known fields. Throws on bad input. */
+  /* Validate a backup and keep only known fields. Throws on bad input, except that an unusable
+     picture is dropped: decoration must never cost a family its points. */
   function parseBackup(text) {
     let d;
     try { d = JSON.parse(text); } catch (e) { throw new Error('backup'); }
     try {
       if (!d || d.version !== VERSION) throw new Error();
       const id = (v) => { if (typeof v !== 'string' || !v) throw new Error(); return v; };
-      const children = d.children.map((c) => ({ id: id(c.id), name: cleanName(c.name) }));
+      const children = d.children.map((c) => ({ id: id(c.id), name: cleanName(c.name), ...(isAvatar(c.avatar) && { avatar: c.avatar }) }));
       const known = new Set(children.map((c) => c.id));
       return {
         version: VERSION,
         lang: /^[a-z]{2}$/.test(d.lang) ? d.lang : 'en',
+        ...(isBackground(d.background) && { background: d.background }),
         children,
         tasks: d.tasks.map((t) => ({ id: id(t.id), name: cleanName(t.name), points: wholeNumber(t.points) })),
         rewards: d.rewards.map((r) => {
@@ -128,5 +152,5 @@
     } catch (e) { throw new Error('backup'); }
   }
 
-  return { emptyState, addChild, addTask, addReward, remove, balance, scoreTask, redeem, undo, daily, streak, toCSV, parseBackup };
+  return { ANIMAL_COUNT, BACKGROUNDS, MAX_PHOTO, emptyState, setAvatar, setBackground, addChild, addTask, addReward, remove, balance, scoreTask, redeem, undo, daily, streak, toCSV, parseBackup };
 });
